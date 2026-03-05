@@ -166,8 +166,11 @@ namespace NzbDrone.Core.Download
                             new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.Item.Path),
                                 v.Errors)));
 
-                // Mark as failed to prevent further attempts at processing
-                trackedDownload.State = TrackedDownloadState.ImportFailed;
+                // Use ImportBlocked rather than ImportFailed so that Check() will re-run on the
+                // next monitoring cycle and set the state back to ImportPending. This allows
+                // downloads with delayed file availability (e.g. seedbox sync via Syncthing/rclone)
+                // to be retried automatically once the files arrive, matching Sonarr/Radarr behaviour.
+                trackedDownload.State = TrackedDownloadState.ImportBlocked;
 
                 if (statusMessages.Any())
                 {
